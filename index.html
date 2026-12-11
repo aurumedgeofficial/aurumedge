@@ -108,6 +108,9 @@ header{position:sticky;top:0;z-index:20;background:#080d16ed;backdrop-filter:blu
 <section class="card section telegram" id="community"><div><div class="eyebrow">AurumEdge Community</div><h2 data-en="Think together. Trade responsibly." data-bn="একসঙ্গে শিখুন। দায়িত্বশীলভাবে ট্রেড করুন।">Think together. Trade responsibly.</h2><div class="tiny" data-en="Official Telegram group invite will be published here after group setup and moderation rules are ready." data-bn="Telegram গ্রুপ তৈরি ও মডারেশন নীতিমালা প্রস্তুত হলে এখানে অফিসিয়াল ইনভাইট লিংক যুক্ত হবে।">Official Telegram group invite will be published here after group setup and moderation rules are ready.</div></div><button class="btn" onclick="alert('Create the official Telegram group first, then replace this button with its invite URL.')">Telegram group link pending ↗</button></section>
 <footer class="foot"><span>© 2026 AurumEdge · Free public platform</span><span>Risk warning: Forex and CFD trading involve substantial risk. Educational content only; not investment advice.</span></footer>
 </main>
+ 
+<script src="config.js"></script>
+
 <script>
 const ids=['bal','risk','entry','sl','contract'];ids.forEach(id=>document.getElementById(id).addEventListener('input',calc));
 function calc(){let b=+bal.value,r=+risk.value,e=+entry.value,s=+sl.value,c=+contract.value;let cash=b*r/100,d=Math.abs(e-s),lot=(d>0&&c>0)?cash/(d*c):0;lots.textContent=Number.isFinite(lot)?lot.toFixed(4)+' lots':'—';riskline.textContent=`Risk $${cash.toFixed(2)} · Stop distance $${d.toFixed(2)} · Approx. risk only`;}calc();
