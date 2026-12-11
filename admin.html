@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AurumEdge | Admin Login</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#080d16;
+  color:#fff;
+  font-family:Arial,sans-serif;
+  padding:20px
+}
+.login{
+  width:100%;
+  max-width:420px;
+  padding:35px;
+  background:#111a29;
+  border:1px solid #29374b;
+  border-radius:14px
+}
+h1{color:#e6bd62;margin:0 0 8px}
+p{color:#aab5c5;font-size:14px}
+label{display:block;margin:20px 0 8px}
+input{
+  width:100%;
+  padding:13px;
+  border-radius:7px;
+  border:1px solid #39475c;
+  background:#080d16;
+  color:white;
+  font-size:15px
+}
+button{
+  width:100%;
+  padding:13px;
+  margin-top:22px;
+  border:0;
+  border-radius:7px;
+  background:#e6bd62;
+  color:#111;
+  font-weight:bold;
+  cursor:pointer
+}
+button:disabled{opacity:.6}
+#message{margin-top:15px;line-height:1.5}
+#panel{display:none}
+</style>
+</head>
+
+<body>
+<div class="login">
+  <h1>AURUM EDGE</h1>
+  <p>Gold Market Intelligence Platform</p>
+
+  <section id="login">
+    <h2>Admin Login</h2>
+
+    <form id="loginForm">
+      <label>Email Address</label>
+      <input id="email" type="email"
+        placeholder="Admin email" required>
+
+      <label>Password</label>
+      <input id="password" type="password"
+        placeholder="Enter password" required>
+
+      <button id="submitBtn" type="submit">
+        Secure Login
+      </button>
+    </form>
+  </section>
+
+  <section id="panel">
+    <h2>Admin Access Granted</h2>
+    <p id="adminEmail"></p>
+    <p>Authentication successful.</p>
+    <button id="logoutBtn">Logout</button>
+  </section>
+
+  <p id="message" role="status"></p>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+(async function(){
+
+  const config = window.AURUMEDGE_CONFIG;
+
+  if(!config?.SUPABASE_URL ||
+     !config?.SUPABASE_ANON_KEY){
+    document.getElementById("message").textContent =
+      "Supabase configuration missing. Check config.js";
+    return;
+  }
+
+  const client = window.supabase.createClient(
+    config.SUPABASE_URL,
+    config.SUPABASE_ANON_KEY
+  );
+
+  const loginBox = document.getElementById("login");
+  const panel = document.getElementById("panel");
+  const message = document.getElementById("message");
+  const submitBtn = document.getElementById("submitBtn");
+
+  async function checkAdmin(user){
+
+    const {data,error} = await client
+      .from("admin_users")
+      .select("user_id")
+      .eq("user_id",user.id)
+      .maybeSingle();
+
+    if(error || !data){
+      await client.auth.signOut();
+      throw new Error("Access denied. You are not an authorized admin.");
+    }
+
+    loginBox.style.display = "none";
+    panel.style.display = "block";
+    document.getElementById("adminEmail").textContent =
+      user.email || "Admin";
+
+    message.textContent = "Admin verification successful.";
+  }
+
+  document.getElementById("loginForm")
+    .addEventListener("submit",async function(e){
+
+    e.preventDefault();
+    message.textContent = "Verifying credentials...";
+    submitBtn.disabled = true;
+
+    try{
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      const {data,error} = await client.auth.signInWithPassword({
+        email,password
+      });
+
+      if(error) throw error;
+
+      await checkAdmin(data.user);
+
+    }catch(error){
+      message.textContent = error.message;
+    }finally{
+      submitBtn.disabled = false;
+    }
+  });
+
+  document.getElementById("logoutBtn")
+    .addEventListener("click",async function(){
+
+    await client.auth.signOut();
+    panel.style.display = "none";
+    loginBox.style.display = "block";
+    message.textContent = "You have logged out.";
+  });
+
+  const {data:{session}} = await client.auth.getSession();
+
+  if(session){
+    try{
+      await checkAdmin(session.user);
+    }catch(error){
+      message.textContent = error.message;
+    }
+  }
+
+})();
+</script>
+</body>
+</html>
